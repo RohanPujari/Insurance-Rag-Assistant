@@ -10,18 +10,22 @@ Endpoints
   POST /activate/{name}     switch the live index (also used to roll back)
   GET  /health
 
+All endpoints except /health need the X-Admin-Key header (value of ADMIN_KEY in .env).
+
 The live chatbot keeps answering from the old collection while a new one is built.
 A new collection only becomes active if enough test questions still find their clause.
 """
 
+import hmac
 import json
 import logging
+import os
 import uuid
 from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 import index_registry
@@ -32,6 +36,17 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_DIR / ".env")
 log = logging.getLogger("ingest")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
+
+def require_admin(x_admin_key: str = Header(None)):
+    """Staff only: every endpoint that reads or changes indexes needs the ADMIN_KEY header."""
+    expected = os.getenv("ADMIN_KEY")
+    if not expected:
+        raise HTTPException(503, "ADMIN_KEY is not set on the server")
+    if not x_admin_key or not hmac.compare_digest(x_admin_key, expected):
+        raise HTTPException(401, "Admin key required")
+
 
 app = FastAPI(title="Insurance RAG - Ingestion service")
 JOBS = {}            # job_id -> status dict (in memory; a real system would use a database)
@@ -108,7 +123,7 @@ def build(job_id, name, activate, min_pass_rate):
         "collection", "status", "chunks", "activated")}}))
 
 
-@app.post("/ingest")
+@app.post("/ingest", dependencies=[Depends(require_admin)])
 def ingest(req: IngestRequest, background: BackgroundTasks):
     name = f"policies_{datetime.now():%Y%m%d_%H%M%S}"
     job_id = uuid.uuid4().hex[:8]
@@ -119,20 +134,20 @@ def ingest(req: IngestRequest, background: BackgroundTasks):
     return JOBS[job_id]
 
 
-@app.get("/jobs/{job_id}")
+@app.get("/jobs/{job_id}", dependencies=[Depends(require_admin)])
 def job_status(job_id: str):
     if job_id not in JOBS:
         raise HTTPException(404, "Unknown job")
     return JOBS[job_id]
 
 
-@app.get("/indexes")
+@app.get("/indexes", dependencies=[Depends(require_admin)])
 def indexes():
     return {"active": index_registry.active_collection(),
             "collections": index_registry.list_collections()}
 
 
-@app.post("/activate/{name}")
+@app.post("/activate/{name}", dependencies=[Depends(require_admin)])
 def activate(name: str):
     if name not in index_registry.list_collections():
         raise HTTPException(404, f"No collection named {name}")

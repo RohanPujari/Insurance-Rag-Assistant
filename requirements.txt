@@ -10,3 +10,4 @@ streamlit
 langgraph
 fastapi
 uvicorn
+httpx

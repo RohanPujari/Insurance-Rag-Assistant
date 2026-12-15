@@ -9,8 +9,12 @@ Three tables, modelled on a real BOP Declarations page:
     python src/db.py BOP-DEMO-0001   # show the safe facts for one policy
 """
 
+import hashlib
+import hmac
 import json
+import secrets
 import sqlite3
+from datetime import datetime
 import sys
 from pathlib import Path
 
@@ -52,7 +56,30 @@ CREATE TABLE policy_forms (
     form_number    TEXT NOT NULL,
     title          TEXT NOT NULL
 );
+CREATE TABLE portal_users (                -- customer web login
+    email          TEXT PRIMARY KEY,
+    policy_number  TEXT REFERENCES policies(policy_number),
+    salt           TEXT NOT NULL,
+    password_hash  TEXT NOT NULL           -- PBKDF2-SHA256, never the password itself
+);
+CREATE TABLE handoff_tickets (             -- questions sent to a licensed agent
+    ticket_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at     TEXT NOT NULL,
+    policy_number  TEXT NOT NULL,
+    customer       TEXT,
+    question       TEXT NOT NULL,
+    reason         TEXT,
+    status         TEXT NOT NULL DEFAULT 'open'
+);
 """
+
+DEMO_PASSWORD = "demo1234"                 # every fake customer can log in with this
+
+
+def hash_password(password, salt=None):
+    salt = salt or secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 200_000)
+    return salt, digest.hex()
 
 R78 = ("BP 07 78", "Restaurants")
 R79 = ("BP 07 79", "Restaurants - Loss Or Damage To Customers' Autos")
@@ -119,6 +146,8 @@ def create():
                      bldg, bpp, ded, occ, agg, spoil, autos, card))
         for form, title in forms:
             con.execute("INSERT INTO policy_forms VALUES (?,?,?)", (pol, form, title))
+        salt, pw_hash = hash_password(DEMO_PASSWORD)
+        con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, pol, salt, pw_hash))
     con.commit()
     con.close()
     print(f"Created {DB_PATH} with {len(CUSTOMERS)} customers")
@@ -170,6 +199,49 @@ def profile_from_facts(facts):
         "coverage_form": {"form_number": facts["form_number"], "edition": facts["edition"]},
         "endorsements": [e["form_number"] for e in facts["endorsements"]],
     }
+
+
+def verify_login(email, password):
+    """Return the policy number if the email and password match, else None."""
+    con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    row = con.execute("SELECT policy_number, salt, password_hash FROM portal_users WHERE email = ?",
+                      ((email or "").strip().lower(),)).fetchone()
+    con.close()
+    if row is None:
+        hash_password(password)                 # same work either way: no timing hint
+        return None
+    _, attempt = hash_password(password, row[1])
+    return row[0] if hmac.compare_digest(attempt, row[2]) else None
+
+
+def save_ticket(ticket):
+    con = sqlite3.connect(DB_PATH)
+    cur = con.execute(
+        "INSERT INTO handoff_tickets (created_at, policy_number, customer, question, reason) "
+        "VALUES (?,?,?,?,?)",
+        (datetime.now().isoformat(timespec="seconds"), ticket["policy_number"],
+         ticket.get("customer"), ticket["question"], ticket.get("reason")))
+    con.commit()
+    ticket_id = cur.lastrowid
+    con.close()
+    return ticket_id
+
+
+def list_tickets(status=None):
+    con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    sql = "SELECT * FROM handoff_tickets"
+    rows = con.execute(sql + (" WHERE status = ?" if status else "") + " ORDER BY ticket_id DESC",
+                       (status,) if status else ()).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+def set_ticket_status(ticket_id, status):
+    con = sqlite3.connect(DB_PATH)
+    con.execute("UPDATE handoff_tickets SET status = ? WHERE ticket_id = ?", (status, ticket_id))
+    con.commit()
+    con.close()
 
 
 if __name__ == "__main__":

@@ -82,8 +82,8 @@ st.sidebar.caption("Run `python src/naive_rag.py ingest`, `python src/rag_v2.py 
                    "`python src/rag_v3.py ingest` once before using the other tabs. "
                    "top-k applies to Baseline and Phase 2 only.")
 
-tab_auto, tab_ask, tab_test, tab_chunks = st.tabs(
-    ["Auto eval", "Ask", "Test set (mark by hand)", "Chunks"])
+tab_auto, tab_ask, tab_test, tab_chunks, tab_index, tab_tickets = st.tabs(
+    ["Auto eval", "Ask", "Test set (mark by hand)", "Chunks", "Index (admin)", "Handoff tickets"])
 
 # ---------------------------------------------------------------- Auto eval tab
 with tab_auto:
@@ -254,3 +254,82 @@ with tab_chunks:
                                  f"{m['section_path'].split(' > ')[-1][:50]} · p.{m['page']} · "
                                  f"{len(c['text'])} chars"):
                     st.text(c["text"])
+
+
+# ---------------------------------------------------------------- Index (admin) tab
+INGEST_URL = os.getenv("INGEST_URL", "http://localhost:8001")
+
+
+def admin_call(method, path, **kw):
+    """Call the ingestion service with the admin key. Returns (data, error_message)."""
+    import httpx
+    key = os.getenv("ADMIN_KEY")
+    if not key:
+        return None, "ADMIN_KEY is not set in .env, so the admin tools are locked."
+    try:
+        r = httpx.request(method, INGEST_URL + path, headers={"X-Admin-Key": key}, timeout=30, **kw)
+    except httpx.HTTPError:
+        return None, (f"The ingestion service isn't reachable at {INGEST_URL}. Start it with: "
+                      "uvicorn ingest_service:app --app-dir src --port 8001")
+    if r.status_code >= 400:
+        return None, f"{r.status_code}: {r.json().get('detail', r.text)}"
+    return r.json(), None
+
+
+with tab_index:
+    st.subheader("Search index")
+    st.caption("Build a new index in the background while customers keep using the current one. "
+               "It goes live only if enough test questions still find their clause.")
+    data, err = admin_call("GET", "/indexes")
+    if err:
+        st.warning(err)
+    else:
+        st.metric("Live index", data["active"])
+        others = [c for c in data["collections"] if c != data["active"]]
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("**Rebuild from the PDFs**")
+            min_rate = st.slider("Minimum pass rate to go live", 0.5, 1.0, 0.8, 0.05)
+            if st.button("Start rebuild", type="primary"):
+                job, err = admin_call("POST", "/ingest", json={"activate": True, "min_pass_rate": min_rate})
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state["job_id"] = job["job_id"]
+                    st.success(f"Building {job['collection']}. Customers stay on {job['live_index_meanwhile']}.")
+            if st.session_state.get("job_id"):
+                job, err = admin_call("GET", f"/jobs/{st.session_state['job_id']}")
+                if job:
+                    st.write(f"Status: **{job['status']}**")
+                    if job.get("validation"):
+                        v = job["validation"]
+                        st.write(f"Validation: {v['found']} of {v['checked']} questions found their clause "
+                                 f"({v['pass_rate']:.0%}). Went live: {'yes' if job.get('activated') else 'no'}")
+                    if job.get("error"):
+                        st.error(job["error"])
+                    st.button("Refresh status")
+        with c2:
+            st.markdown("**Switch or roll back**")
+            if others:
+                target = st.selectbox("Other indexes", others)
+                if st.button(f"Make {target} live"):
+                    res, err = admin_call("POST", f"/activate/{target}")
+                    st.error(err) if err else st.success(f"{res['active']} is live (was {res['previous']}).")
+            else:
+                st.write("No other indexes yet.")
+
+# ---------------------------------------------------------------- Handoff tickets tab
+with tab_tickets:
+    st.subheader("Questions sent to a licensed agent")
+    show = st.radio("Show", ["open", "resolved", "all"], horizontal=True)
+    tickets = db.list_tickets(None if show == "all" else show)
+    if not tickets:
+        st.write("No tickets here. Claim, pricing and eligibility questions from customers appear here.")
+    for t in tickets:
+        with st.container(border=True):
+            st.markdown(f"**Ticket {t['ticket_id']}** · {t['customer']} ({t['policy_number']}) · {t['created_at']}")
+            st.write(t["question"])
+            st.caption(t["reason"] or "")
+            if t["status"] == "open" and st.button("Mark resolved", key=f"res{t['ticket_id']}"):
+                db.set_ticket_status(t["ticket_id"], "resolved")
+                st.rerun()

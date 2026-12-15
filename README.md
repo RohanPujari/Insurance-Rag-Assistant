@@ -92,14 +92,30 @@ python src/graph_rag.py --policy BOP-DEMO-0002 "When does my policy expire?"
 python src/evaluate.py v4 --unseen                     # score the 21 unseen questions
 ```
 
-**Run the services**
+**Run the customer web page and the services**
+
+Set `ADMIN_KEY` and `SESSION_SECRET` in `.env` (any long random strings), then:
 
 ```bash
-uvicorn ingest_service:app --app-dir src --port 8001   # POST /ingest, GET /jobs/{id}, /indexes, POST /activate/{name}
-uvicorn query_service:app  --app-dir src --port 8000   # POST /ask, GET /policy (header X-Policy-Number)
+uvicorn query_service:app  --app-dir src --port 8000   # customer page at http://localhost:8000
+uvicorn ingest_service:app --app-dir src --port 8001   # staff-only: needs the X-Admin-Key header
 ```
 
+Log in with a demo account, for example `owner@bellacucina.example` / `demo1234`.
 Interactive API docs are at `/docs` on each port.
+
+| Who | Where | What |
+| --- | --- | --- |
+| Customers | Web page (`web/index.html`, served by the query service) | Log in, chat about their policy, policy card with renewal countdown and key figures |
+| Staff | Streamlit app, tabs Index (admin) and Handoff tickets | Rebuild, validate, switch or roll back the search index; work the agent queue |
+
+**Security**
+
+- Customers log in with email and password (PBKDF2 hashes); a signed, HTTP-only session cookie
+  identifies them. The policy number never comes from the question or the request body.
+- Five failed logins lock the email for 10 minutes. Tampered session cookies are rejected.
+- The ingestion service rejects every request without the admin key.
+- Claim, pricing and eligibility questions create a ticket in the database for a licensed agent.
 
 ## Project structure
 
@@ -114,11 +130,12 @@ src/
   db.py               SQLite customer and policy records, safe lookup
   index_registry.py   which vector collection is live
   ingest_service.py   FastAPI ingestion service (build, validate, switch, roll back)
-  query_service.py    FastAPI query service
+  query_service.py    FastAPI query service: login, sessions, /ask, serves the web page
   evaluate.py         automatic evaluation
   pipeline.py         shared code for the app and the evaluator
 eval/                 answer keys: original 10, 21 unseen, 11 customer questions
-app.py                Streamlit evaluation app
+web/index.html        customer web page (chat, policy card)
+app.py                Streamlit app: evaluation, plus admin tabs for the index and handoff tickets
 ```
 
 ## Notes

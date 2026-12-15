@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth Mutual policy assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1E2A26;
+    --ink-soft: #4E5E58;
+    --green: #24483C;
+    --green-deep: #183329;
+    --brass: #C08A2E;
+    --mist: #EEF2EF;
+    --paper: #FFFFFF;
+    --line: #CBD6CF;
+    --error: #A23B2A;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Public Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 400 16px/1.55 var(--body); color: var(--ink); background: var(--mist); }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- login ---------- */
+  .login { min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; }
+  .login-brand { background: var(--green); color: #F3F6F4; padding: 56px; display: flex;
+                 flex-direction: column; justify-content: space-between; }
+  .login-brand .mark { font: 700 22px/1 var(--display); letter-spacing: -0.01em; }
+  .login-brand h1 { font: 700 clamp(34px, 4.4vw, 56px)/1.04 var(--display); letter-spacing: -0.025em;
+                    margin: 0; max-width: 12ch; }
+  .login-brand p { color: #C9D6CF; max-width: 38ch; margin: 18px 0 0; }
+  .login-brand .rule { width: 72px; height: 4px; background: var(--brass); margin-bottom: 28px; }
+  .login-form { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+  .login-form form { width: 100%; max-width: 360px; }
+  .login-form h2 { font: 700 26px/1.2 var(--display); margin: 0 0 24px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 16px 0 6px; }
+  .field { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px;
+           background: var(--paper); }
+  .field:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px rgba(192,138,46,.35); }
+  .primary { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 10px;
+             background: var(--green); color: #fff; font-weight: 600; cursor: pointer; }
+  .primary:hover { background: var(--green-deep); }
+  .primary:disabled { opacity: .6; cursor: wait; }
+  .error { color: var(--error); font-size: 14px; margin: 12px 0 0; min-height: 1.4em; }
+  .demo { margin-top: 28px; font-size: 14px; color: var(--ink-soft); border-top: 1px solid var(--line);
+          padding-top: 16px; }
+  .demo button { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline;
+                 cursor: pointer; font-size: 14px; }
+
+  /* ---------- app ---------- */
+  .app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px;
+            background: var(--paper); border-bottom: 1px solid var(--line); }
+  .topbar .mark { font: 700 18px/1 var(--display); color: var(--green); }
+  .link { background: none; border: 0; color: var(--ink-soft); cursor: pointer; padding: 6px 4px; }
+  .link:hover { color: var(--ink); }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; padding: 28px;
+          min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+  .chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); background: var(--paper); border: 1px solid var(--line);
+          border-radius: 16px; min-height: 0; overflow: hidden; }
+  .log { overflow-y: auto; padding: 28px 28px 8px; display: flex; flex-direction: column; gap: 18px; }
+  .msg { max-width: 68ch; }
+  .msg.you { align-self: flex-end; background: var(--mist); padding: 10px 16px; border-radius: 16px 16px 4px 16px; }
+  .msg.bot p { margin: 0 0 10px; }
+  .msg.bot ul { margin: 4px 0 10px; padding-left: 20px; }
+  .msg.bot li { margin: 2px 0; }
+  .sources { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .sources summary { cursor: pointer; width: fit-content; }
+  .sources ul { margin: 6px 0 0; padding-left: 18px; }
+  .handoff { border: 1.5px solid var(--brass); background: #FBF6EC; border-radius: 12px; padding: 14px 16px; }
+  .handoff strong { display: block; font-family: var(--display); font-size: 17px; margin-bottom: 4px; }
+  .thinking { color: var(--ink-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .thinking::after { content: ""; display: inline-block; width: 1.2em; text-align: left;
+                       animation: dots 1.2s steps(4) infinite; }
+    @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  }
+
+  .composer { border-top: 1px solid var(--line); padding: 14px 20px 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-width: 0; }
+  .chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 13px;
+          font-size: 14px; cursor: pointer; }
+  .chip:hover { border-color: var(--green); color: var(--green); }
+  .ask { display: flex; gap: 10px; }
+  .ask .field { flex: 1; }
+  .send { padding: 0 22px; border: 0; border-radius: 10px; background: var(--green); color: #fff;
+          font-weight: 600; cursor: pointer; }
+  .send:disabled { opacity: .55; cursor: wait; }
+
+  /* ---------- the policy card: the one bold element ---------- */
+  .card { background: var(--green); color: #EEF3F0; border-radius: 18px; padding: 26px 26px 22px;
+          position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 26px; right: 26px; top: 0; height: 4px; background: var(--brass); }
+  .card .insurer { font-size: 13px; color: #B9CBC2; }
+  .card h2 { font: 700 26px/1.1 var(--display); letter-spacing: -0.02em; margin: 6px 0 2px; }
+  .card .policyno { font-size: 14px; color: #B9CBC2; }
+  .renew { margin: 22px 0 18px; display: flex; align-items: baseline; gap: 10px; }
+  .renew .days { font: 700 52px/0.9 var(--display); letter-spacing: -0.03em; color: #fff; }
+  .renew .what { font-size: 14px; color: #D7E2DC; line-height: 1.35; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; border-top: 1px solid rgba(255,255,255,.18);
+             padding-top: 16px; margin: 0; }
+  .figures dt { font-size: 12.5px; color: #B9CBC2; }
+  .figures dd { margin: 2px 0 0; font: 500 18px/1.2 var(--display); color: #fff; }
+  .extras { margin-top: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+            font-size: 14px; }
+  .extras h3 { font: 600 15px/1.3 var(--body); margin: 0 0 8px; }
+  .extras ul { margin: 0; padding-left: 18px; }
+  .extras .none { color: var(--ink-soft); }
+  aside { min-height: 0; overflow-y: auto; }
+
+  .sources p { margin: 6px 0 0; }
+  @media (max-width: 900px) {
+    .login { grid-template-columns: 1fr; }
+    .login-brand { padding: 32px 24px; gap: 28px; }
+    .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 12px; gap: 12px; }
+    aside { order: -1; overflow: visible; }
+    /* compact card on phones: who, and when it renews; the chat gets the rest of the screen */
+    .card { padding: 18px 20px 16px; border-radius: 14px; }
+    .card::before { left: 20px; right: 20px; }
+    .card h2 { font-size: 21px; }
+    .card .insurer, .card .figures { display: none; }
+    .renew { margin: 10px 0 0; }
+    .renew .days { font-size: 34px; }
+    .extras { display: none; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    .chip { white-space: nowrap; }
+    .log { padding: 18px 16px 6px; }
+    .topbar { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= login ======================= -->
+<section class="login" id="login-view">
+  <div class="login-brand">
+    <div class="mark">Hearth Mutual</div>
+    <div>
+      <div class="rule"></div>
+      <h1>Your restaurant’s policy, answered in plain words.</h1>
+      <p>Ask what’s covered, when you renew or what you owe next. Every answer points to the page of your policy it comes from.</p>
+    </div>
+  </div>
+  <div class="login-form">
+    <form id="login-form" novalidate>
+      <h2>Log in</h2>
+      <label for="email">Business email</label>
+      <input class="field" id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input class="field" id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" id="login-btn" type="submit">Log in</button>
+      <p class="error" id="login-error" role="alert"></p>
+      <div class="demo">
+        Demo accounts use the password <b>demo1234</b>. Try
+        <button type="button" data-email="owner@bellacucina.example">Bella Cucina</button>,
+        <button type="button" data-email="hello@sunrisecafe.example">Sunrise Cafe</button> or
+        <button type="button" data-email="pit@smokestack.example">Smokestack BBQ</button>.
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ======================= app ======================= -->
+<section class="app" id="app-view" hidden>
+  <header class="topbar">
+    <span class="mark">Hearth Mutual</span>
+    <button class="link" id="logout">Log out</button>
+  </header>
+  <div class="main">
+    <section class="chat" aria-label="Chat with your policy assistant">
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="composer">
+        <div class="chips" id="chips">
+          <button class="chip">When do I renew?</button>
+          <button class="chip">What’s my next payment?</button>
+          <button class="chip">Is food spoilage covered?</button>
+          <button class="chip">What’s my property deductible?</button>
+        </div>
+        <form class="ask" id="ask-form">
+          <label for="question" hidden>Your question</label>
+          <input class="field" id="question" maxlength="1000" placeholder="Ask about your policy" autocomplete="off">
+          <button class="send" id="send" type="submit">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card" id="card" aria-label="Your policy"></div>
+      <div class="extras" id="extras"></div>
+    </aside>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const money = (n) => n == null ? "—" : "$" + Number(n).toLocaleString("en-US", {maximumFractionDigits: 2});
+const day = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"}) : "—";
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+async function api(path, body) {
+  const res = await fetch(path, {method: body ? "POST" : "GET", credentials: "same-origin",
+    headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.detail || "Something went wrong"), {status: res.status});
+  return data;
+}
+
+/* ---------- login ---------- */
+document.querySelectorAll(".demo button").forEach((b) => b.addEventListener("click", () => {
+  $("email").value = b.dataset.email; $("password").value = "demo1234"; $("password").focus();
+}));
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-error").textContent = "";
+  if (!$("email").value.trim() || !$("password").value) {
+    $("login-error").textContent = "Enter your business email and password.";
+    return;
+  }
+  $("login-btn").disabled = true;
+  try {
+    await api("/login", {email: $("email").value, password: $("password").value});
+    await start();
+  } catch (err) {
+    $("login-error").textContent = err.message;
+  } finally {
+    $("login-btn").disabled = false;
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  await api("/logout", {});
+  location.reload();
+});
+
+/* ---------- policy card ---------- */
+function renderCard(f) {
+  const days = Math.ceil((new Date(f.expiration_date + "T12:00:00") - new Date()) / 86400000);
+  const rows = [
+    ["Annual premium", money(f.annual_premium)],
+    ["Next payment", f.next_payment_due ? `${money(f.next_payment_amount)} on ${new Date(f.next_payment_due + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"})}` : "None due"],
+    ["Property deductible", money(f.property_deductible)],
+    ["Business property", money(f.business_property_limit)],
+    ["Liability, each occurrence", money(f.each_occurrence_limit)],
+    ["Spoilage limit", f.spoilage_limit ? money(f.spoilage_limit) : "Not included"],
+  ];
+  $("card").innerHTML = `
+    <div class="insurer">Hearth Mutual Businessowners policy</div>
+    <h2>${esc(f.name)}</h2>
+    <div class="policyno">${esc(f.policy_number)}, edition ${esc(f.edition)}</div>
+    <div class="renew"><span class="days">${days}</span>
+      <span class="what">days until renewal<br>${day(f.expiration_date)}</span></div>
+    <dl class="figures">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  const ends = f.endorsements || [];
+  $("extras").innerHTML = `<h3>Added coverage on your policy</h3>` + (ends.length
+    ? `<ul>${ends.map((e) => `<li>${esc(e.title)} (${esc(e.form_number)})</li>`).join("")}</ul>`
+    : `<p class="none">None. Your policy uses the standard Businessowners form only.</p>`);
+}
+
+/* ---------- chat ---------- */
+function formatAnswer(text) {
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n");
+  let html = "", list = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (/^[-•]\s+/.test(line)) {
+      if (!list) { html += "<ul>"; list = true; }
+      html += `<li>${line.replace(/^[-•]\s+/, "")}</li>`;
+    } else {
+      if (list) { html += "</ul>"; list = false; }
+      if (line) html += `<p>${line}</p>`;
+    }
+  }
+  return html + (list ? "</ul>" : "");
+}
+
+function addMessage(who, html) {
+  const div = document.createElement("div");
+  div.className = `msg ${who}`;
+  div.innerHTML = html;
+  $("log").appendChild(div);
+  $("log").scrollTop = $("log").scrollHeight;
+  return div;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (question.length < 2) return;
+  addMessage("you", esc(question));
+  $("question").value = "";
+  $("send").disabled = true;
+  const pending = addMessage("bot", `<p class="thinking">Checking your policy</p>`);
+  try {
+    const r = await api("/ask", {question});
+    let html = "";
+    if (r.ticket_id) {
+      html = `<div class="handoff"><strong>Sent to a licensed agent</strong>${formatAnswer(r.answer)}
+              <p>Your reference is ticket ${r.ticket_id}.</p></div>`;
+    } else {
+      html = formatAnswer(r.answer);
+    }
+    if (r.sources && r.sources.length) {
+      const cited = r.sources.filter((s) => s.cited);
+      const shown = cited.length ? cited : r.sources.slice(0, 3);
+      const others = r.sources.length - shown.length;
+      html += `<details class="sources"><summary>Where this comes from in your policy</summary><ul>${
+        shown.map((s) => `<li>${esc(s.form)}, ${esc(s.clause)}, page ${s.page}</li>`).join("")}</ul>${
+        others > 0 ? `<p>The assistant also checked ${others} other ${others === 1 ? "passage" : "passages"}.</p>` : ""}</details>`;
+    }
+    pending.innerHTML = html;
+  } catch (err) {
+    pending.innerHTML = err.status === 401
+      ? `<p>Your session ended. Log in again to keep asking.</p>`
+      : `<p>The assistant couldn’t answer just now (${esc(err.message)}). Try again in a moment.</p>`;
+    if (err.status === 401) setTimeout(() => location.reload(), 2500);
+  } finally {
+    $("send").disabled = false;
+    $("question").focus();
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+}
+
+$("ask-form").addEventListener("submit", (e) => { e.preventDefault(); ask($("question").value); });
+$("chips").addEventListener("click", (e) => { if (e.target.matches(".chip")) ask(e.target.textContent); });
+
+/* ---------- start ---------- */
+async function start() {
+  const f = await api("/me");
+  $("login-view").hidden = true;
+  $("app-view").hidden = false;
+  renderCard(f);
+  $("log").innerHTML = "";
+  // The opening line comes straight from the database: instant, exact and free.
+  let hello = `Hi ${esc(f.name)}. Your policy renews on ${day(f.expiration_date)}.`;
+  if (f.next_payment_due) hello += ` Your next payment of ${money(f.next_payment_amount)} is due ${day(f.next_payment_due)}.`;
+  addMessage("bot", `<p>${hello}</p><p>Ask me anything about your coverage. Claims and pricing go to a licensed agent.</p>`);
+  $("question").focus();
+}
+
+start().catch(() => { $("login-view").hidden = false; });   // not logged in yet
+</script>
+</body>
+</html>
