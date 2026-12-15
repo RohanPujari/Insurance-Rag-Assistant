@@ -1,0 +1,12 @@
+# Phase 1 test questions. One per line. Lines starting with # are ignored.
+# Each one targets a known weak spot of naive RAG (noted in brackets in the README).
+Is food spoilage covered if my walk-in freezer breaks down?
+If a health inspector shuts us down for suspected food contamination, what does the policy pay for?
+A valet employee dents a customer's car in our parking lot. Is that covered?
+Does my policy cover the cost to replace locks if our keys are stolen?
+What does "your product" mean in the liability section?
+Is damage from a sewer backup into the kitchen covered?
+What is the deductible for property damage under the businessowners form?
+Did the spoilage coverage change between the older edition and the 2025 edition of the coverage form?
+Does the policy cover liquor liability if a customer we served causes a car accident?
+How much will my claim pay if a kitchen fire destroys my ovens?

@@ -1,0 +1,8 @@
+{
+  "_note": "Fake customer used until the customer database is built. The policy number later comes from the login session.",
+  "customer_name": "Bella Cucina Trattoria",
+  "business_type": "Full-service restaurant that serves beer, wine and cocktails",
+  "policy_number": "BOP-DEMO-0001",
+  "coverage_form": {"form_number": "BP 00 03", "edition": "09 25"},
+  "endorsements": ["BP 07 78", "BP 07 79"]
+}

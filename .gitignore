@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# local environments and caches
+.venv/
+venv/
+__pycache__/
+.DS_Store
+
+# generated data (rebuild with: python src/db.py  and the ingest commands)
+chroma_db/
+data/customers.db
+data/active_index.json
+
+# policy PDFs are copyrighted (ISO); download them from the links in README.md
+*.pdf
+
+# run outputs, except the written reviews
+results/*
+!results/*_review.md

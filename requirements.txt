@@ -1,0 +1,12 @@
+langchain
+langchain-text-splitters
+langchain-chroma
+langchain-openai
+chromadb
+pypdf
+python-dotenv
+pymupdf
+streamlit
+langgraph
+fastapi
+uvicorn

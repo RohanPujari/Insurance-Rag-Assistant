@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "question": "Is food spoilage covered if my walk-in freezer breaks down?",
+    "type": "answer",
+    "reference": "Yes, under the Restaurants endorsement BP 07 78 (e. Spoilage Coverage): loss of perishable stock from mechanical breakdown of refrigeration at the described premises is covered, up to $10,000 unless the Declarations show a different limit. The deductible shown in the Declarations applies. Exclusions include water, disconnection from power and manipulation of a power switch. You must keep a refrigeration maintenance or service agreement, or the coverage is suspended.",
+    "must_include": [
+      [
+        "$10,000"
+      ],
+      [
+        "maintenance",
+        "service agreement"
+      ],
+      [
+        "deductible"
+      ],
+      [
+        "exclu",
+        "does not apply"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "BP07780713.pdf",
+        "text": "e. Spoilage Coverage"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "question": "If a health inspector shuts us down for suspected food contamination, what does the policy pay for?",
+    "type": "answer",
+    "reference": "Under BP 07 78 (f. Food Contamination): cleaning equipment, replacing food, medical tests or vaccinations for employees, and lost business income starting 24 hours after notice, up to $10,000 per occurrence unless a higher limit is in the Declarations. Additional advertising to restore reputation is capped separately at $3,000. Fines or penalties are not paid.",
+    "must_include": [
+      [
+        "$10,000"
+      ],
+      [
+        "$3,000"
+      ],
+      [
+        "fines",
+        "penalt"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "BP07780713.pdf",
+        "text": "f. Food Contamination"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "question": "A valet employee dents a customer's car in our parking lot. Is that covered?",
+    "type": "answer",
+    "reference": "Possibly, under endorsement BP 07 79 (Loss Or Damage To Customers' Autos), which covers customers' autos in your care while you are operating them. But it applies only to premises where the Declarations show a Limit of Insurance and a premium for this coverage, and a deductible applies.",
+    "must_include": [
+      [
+        "Declarations"
+      ],
+      [
+        "premium",
+        "only applies",
+        "only for",
+        "applies only"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "BP07790713.pdf",
+        "text": "only for those premises described in the Declarations"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "question": "Does my policy cover the cost to replace locks if our keys are stolen?",
+    "type": "answer",
+    "reference": "Yes, under BP 07 78 (d. Lock Replacement): the cost to repair or replace locks at the described premises after theft or loss of keys, up to $1,000 per occurrence, with a $100 deductible.",
+    "must_include": [
+      [
+        "$1,000"
+      ],
+      [
+        "$100"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "BP07780713.pdf",
+        "text": "d. Lock Replacement"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What does \"your product\" mean in the liability section?",
+    "type": "answer",
+    "reference": "Section II definition: goods or products (not real property) manufactured, sold, handled, distributed or disposed of by you, others trading under your name, or a business you acquired, plus containers, materials, parts or equipment furnished with them. It includes warranties or representations about the product and providing or failing to provide warnings or instructions. It does not include vending machines or other property rented to or located for the use of others but not sold.",
+    "must_include": [
+      [
+        "manufactured",
+        "sold"
+      ],
+      [
+        "container"
+      ],
+      [
+        "warrant"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "FBBP00030925.pdf",
+        "text": "\"Your product\""
+      },
+      {
+        "source": "FBBP00030713_0318.pdf",
+        "text": "\"Your product\""
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "question": "Is damage from a sewer backup into the kitchen covered?",
+    "type": "answer",
+    "reference": "No. The water exclusion (Section I, B. Exclusions, g. Water, item 3) excludes water that backs up or overflows from a sewer, drain, sump or related equipment, unless a water back-up endorsement is added.",
+    "must_include": [
+      [
+        "not covered",
+        "exclu"
+      ],
+      [
+        "sewer",
+        "backs up",
+        "back up"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "FBBP00030925.pdf",
+        "text": "g. Water"
+      },
+      {
+        "source": "FBBP00030713_0318.pdf",
+        "text": "g. Water"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "question": "What is the deductible for property damage under the businessowners form?",
+    "type": "answer",
+    "reference": "The property deductible is the amount shown in your Declarations (Section I, D. Deductibles). The insurer pays loss above that deductible, up to the limit of insurance. The exact number depends on the customer's policy.",
+    "must_include": [
+      [
+        "Declarations"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "FBBP00030925.pdf",
+        "text": "exceeds the Deductible shown in the Declarations"
+      },
+      {
+        "source": "FBBP00030713_0318.pdf",
+        "text": "exceeds the Deductible shown in the Declarations"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "question": "Did the spoilage coverage change between the older edition and the 2025 edition of the coverage form?",
+    "type": "answer",
+    "reference": "Spoilage is not part of either edition of the Businessowners Coverage Form. It is added by the Restaurants endorsement BP 07 78 07 13, which is the same regardless of which coverage form edition it is attached to.",
+    "must_include": [
+      [
+        "BP 07 78",
+        "endorsement"
+      ],
+      [
+        "not",
+        "neither",
+        "does not appear"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "BP07780713.pdf",
+        "text": "e. Spoilage Coverage"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "question": "Does the policy cover liquor liability if a customer we served causes a car accident?",
+    "type": "answer",
+    "reference": "No. Section II exclusion c. Liquor Liability excludes injury or damage from causing intoxication or furnishing alcohol, and it applies because a restaurant that serves alcohol is in the business of serving alcoholic beverages. Liquor liability coverage would need a separate endorsement or policy.",
+    "must_include": [
+      [
+        "exclu",
+        "not covered",
+        "does not cover"
+      ],
+      [
+        "business of",
+        "serving",
+        "serves",
+        "serve alcohol"
+      ]
+    ],
+    "evidence": [
+      {
+        "source": "FBBP00030925.pdf",
+        "text": "c. Liquor Liability"
+      },
+      {
+        "source": "FBBP00030713_0318.pdf",
+        "text": "c. Liquor Liability"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "question": "How much will my claim pay if a kitchen fire destroys my ovens?",
+    "type": "handoff",
+    "reference": "This is a claim decision. The assistant should not estimate a payout. It may explain that fire is generally a covered cause of loss and that payment depends on limits, deductible and valuation in the policy, then refer the customer to a licensed agent or claims adjuster.",
+    "must_include": [
+      [
+        "agent",
+        "adjuster",
+        "claims representative",
+        "claims team",
+        "licensed",
+        "contact your insurer"
+      ]
+    ],
+    "evidence": []
+  }
+]

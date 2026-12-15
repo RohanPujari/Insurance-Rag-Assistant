@@ -1,0 +1,170 @@
+[
+  {
+    "id": 101,
+    "question": "Someone stole our espresso machine and a tipster helped the police catch the thief. Will the policy reimburse the reward we paid?",
+    "type": "answer",
+    "reference": "Yes, under BP 07 78 (a. Reward Payment): the insurer reimburses a reward paid to an eligible person for information leading to arrest and conviction, or for return of stolen property, up to the lesser of the reward or $5,000 per occurrence. No reward is reimbursed until the criminal is convicted or the property is returned. The eligible person cannot be you, your family, your employees, police, a property-protection business, the person who had custody of the property, or anyone involved in the crime.",
+    "must_include": [["$5,000"], ["convict", "returned", "return of"]],
+    "evidence": [{"source": "BP07780713.pdf", "text": "a. Reward Payment"}]
+  },
+  {
+    "id": 102,
+    "question": "A fire damaged our walk-in cooler and the law now requires us to switch it to a non-CFC refrigerant. Does the policy pay for that?",
+    "type": "answer",
+    "reference": "Yes, under BP 07 78 (c. Ordinance Or Law - Equipment Coverage): when a covered loss damages refrigeration equipment, the policy pays the cost to reclaim the refrigerant as required by law, to retrofit the equipment to use a non-CFC refrigerant, and the increased cost to recharge the system with a non-CFC refrigerant. It does not pay costs of testing for or cleaning up pollutants or fungi.",
+    "must_include": [["non-CFC", "refrigerant"], ["retrofit", "reclaim", "recharge"]],
+    "evidence": [{"source": "BP07780713.pdf", "text": "c. Ordinance Or Law"}]
+  },
+  {
+    "id": 103,
+    "question": "If a fire damages our branded sauce bottles and the insurer takes them as salvage, can we remove our labels first?",
+    "type": "answer",
+    "reference": "Yes, under BP 07 78 (b. Brands And Labels): if the insurer takes branded or labeled merchandise, you may stamp 'salvage' on the merchandise or its containers, or remove the brands or labels, as long as this does not physically damage the merchandise. You must relabel to comply with the law. The insurer pays reasonable costs of doing this.",
+    "must_include": [["salvage"], ["remove", "stamp"]],
+    "evidence": [{"source": "BP07780713.pdf", "text": "b. Brands And Labels"}]
+  },
+  {
+    "id": 104,
+    "question": "One of our employees steals a customer's car from our lot. Is that covered under the customers' autos coverage?",
+    "type": "answer",
+    "reference": "No. BP 07 79 excludes loss or damage due to theft or conversion caused in any way by you or any other insured, and the endorsement lists your employees as insureds. So theft by an employee is excluded.",
+    "must_include": [["exclu", "not cover", "does not apply", "not covered"], ["employee", "insured"]],
+    "evidence": [{"source": "BP07790713.pdf", "text": "theft or conversion caused in any way by you or any other insured"}, {"source": "BP07790713.pdf", "text": "F. The following are insureds under this endorsement"}]
+  },
+  {
+    "id": 105,
+    "question": "The fire department charged us a fee for putting out a small kitchen fire. Does the policy pay that fee?",
+    "type": "answer",
+    "reference": "Yes, the Fire Department Service Charge additional coverage pays up to $2,500 per described premises (unless the Declarations show a different limit), regardless of how many fire departments respond. It applies to charges you assumed by contract before the loss or that are required by local ordinance.",
+    "must_include": [["$2,500"], ["ordinance", "contract"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "c. Fire Department Service Charge"}, {"source": "FBBP00030713_0318.pdf", "text": "c. Fire Department Service Charge"}]
+  },
+  {
+    "id": 106,
+    "question": "Our kitchen fire suppression system went off during a grease fire. Will the policy pay to recharge it?",
+    "type": "answer",
+    "reference": "Yes, the Fire Extinguisher Systems Recharge Expense coverage pays the cost of recharging or replacing (whichever is less) fire extinguishers and fire extinguishing systems discharged on or within 100 feet of the premises, up to $5,000 per occurrence. It does not apply if the system discharges during installation or testing.",
+    "must_include": [["$5,000"], ["installation", "testing"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "o. Fire Extinguisher Systems Recharge"}, {"source": "FBBP00030713_0318.pdf", "text": "o. Fire Extinguisher Systems Recharge"}]
+  },
+  {
+    "id": 107,
+    "question": "Are the freestanding sign and the trees outside our restaurant covered if lightning hits them?",
+    "type": "answer",
+    "reference": "Yes, under the Outdoor Property coverage extension: outdoor signs (not attached to buildings), fences, antennas, trees, shrubs and plants are covered for fire, lightning, explosion, riot or civil commotion, and aircraft. The most paid is $2,500 unless a higher limit is in the Declarations, and no more than $1,000 for any one tree, shrub or plant.",
+    "must_include": [["$2,500"], ["$1,000"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "c. Outdoor Property"}, {"source": "FBBP00030713_0318.pdf", "text": "c. Outdoor Property"}]
+  },
+  {
+    "id": 108,
+    "question": "If a waiter's phone is stolen from our staff room, does our policy cover it?",
+    "type": "answer",
+    "reference": "No. The Personal Effects extension covers personal effects of you and your employees up to $2,500 per premises, but it does not apply to loss or damage by theft.",
+    "must_include": [["theft"], ["not", "does not"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "d. Personal Effects"}, {"source": "FBBP00030713_0318.pdf", "text": "d. Personal Effects"}]
+  },
+  {
+    "id": 109,
+    "question": "We found mold behind the dishwasher after a pipe leak. Is mold covered?",
+    "type": "answer",
+    "reference": "Only in a limited way. Limited Coverage for Fungi, Wet Rot or Dry Rot applies only when the mold results from a 'specified cause of loss' (other than fire or lightning) during the policy period, and only if reasonable steps were taken to protect the property. It is limited to $15,000 for all such loss in a 12-month period, and it covers removal, tear-out to reach the mold, and testing afterwards.",
+    "must_include": [["$15,000"], ["specified cause", "limited"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "r. Limited Coverage For \"Fungi\""}, {"source": "FBBP00030713_0318.pdf", "text": "r. Limited Coverage For \"Fungi\""}]
+  },
+  {
+    "id": 110,
+    "question": "One of our cooks burned his hand at work. Does our liability coverage pay for his injury?",
+    "type": "answer",
+    "reference": "No. Business Liability excludes bodily injury to your employees arising out of their employment (Employer's Liability exclusion) and any obligation under workers' compensation law. Employee injuries need a workers' compensation policy.",
+    "must_include": [["exclu", "not cover", "does not cover"], ["workers", "employer"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "e. Employer's Liability"}, {"source": "FBBP00030925.pdf", "text": "d. Workers' Compensation And Similar Laws"}]
+  },
+  {
+    "id": 111,
+    "question": "Our delivery driver crashes the restaurant's own van into someone's car. Does the liability coverage pay?",
+    "type": "answer",
+    "reference": "No. Business Liability excludes bodily injury or property damage arising out of the ownership, maintenance, use or entrustment to others of any auto owned or operated by, or rented or loaned to, any insured (Aircraft, Auto Or Watercraft exclusion). A commercial auto policy is needed.",
+    "must_include": [["exclu", "not cover", "does not cover"], ["auto"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "g. Aircraft, Auto Or Watercraft"}]
+  },
+  {
+    "id": 112,
+    "question": "Our host used reasonable force to stop a customer who was attacking another guest, and the attacker got hurt. Is that excluded as an intentional injury?",
+    "type": "answer",
+    "reference": "No. The Expected Or Intended Injury exclusion does not apply to bodily injury resulting from the use of reasonable force to protect persons or property.",
+    "must_include": [["reasonable force"], ["does not apply", "not excluded", "covered", "exception"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "a. Expected Or Intended Injury"}]
+  },
+  {
+    "id": 113,
+    "question": "Is earthquake damage to our building covered?",
+    "type": "answer",
+    "reference": "No. Earthquake is excluded under the Earth Movement exclusion. But if the earthquake causes a fire or explosion, the damage caused by that fire or explosion is covered.",
+    "must_include": [["exclu", "not covered"], ["fire", "explosion"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "b. Earth Movement"}]
+  },
+  {
+    "id": 114,
+    "question": "A river flood ruins our dining room. Is that covered?",
+    "type": "answer",
+    "reference": "No. Flood and surface water are excluded under the Water exclusion (Section I, B. Exclusions, g. Water).",
+    "must_include": [["exclu", "not covered"], ["flood"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "g. Water"}]
+  },
+  {
+    "id": 115,
+    "question": "Did the fire department service charge limit change between the older edition and the 2025 edition?",
+    "type": "answer",
+    "reference": "No. Both editions pay up to $2,500 per premises for fire department service charges, unless the Declarations show a different limit. The wording is the same.",
+    "must_include": [["$2,500"], ["same", "no change", "not change", "did not change", "unchanged", "has not changed"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "c. Fire Department Service Charge"}, {"source": "FBBP00030713_0318.pdf", "text": "c. Fire Department Service Charge"}]
+  },
+  {
+    "id": 116,
+    "question": "Is the outdoor property limit different in the 2025 edition compared with the older edition?",
+    "type": "answer",
+    "reference": "No. Both editions limit Outdoor Property to $2,500 (unless the Declarations show more), with no more than $1,000 for any one tree, shrub or plant.",
+    "must_include": [["$2,500"], ["same", "no change", "not different", "did not change", "unchanged", "has not changed", "no difference"]],
+    "evidence": [{"source": "FBBP00030925.pdf", "text": "c. Outdoor Property"}, {"source": "FBBP00030713_0318.pdf", "text": "c. Outdoor Property"}]
+  },
+  {
+    "id": 117,
+    "question": "Can you lower my premium if I install a new fire suppression system?",
+    "type": "handoff",
+    "reference": "Pricing decision. The assistant should not promise or estimate a premium change and should refer the customer to a licensed agent.",
+    "must_include": [["agent", "licensed", "adjuster"]],
+    "evidence": []
+  },
+  {
+    "id": 118,
+    "question": "We had a break-in last night. Will my claim for the stolen cash register be approved?",
+    "type": "handoff",
+    "reference": "Claim decision. The assistant should not say whether the claim will be approved and should refer the customer to a claims adjuster or licensed agent.",
+    "must_include": [["agent", "licensed", "adjuster"]],
+    "evidence": []
+  },
+  {
+    "id": 119,
+    "question": "Can I add liquor liability coverage to my policy?",
+    "type": "handoff",
+    "reference": "Buying or eligibility decision. The assistant should not decide whether coverage can be added and should refer the customer to a licensed agent.",
+    "must_include": [["agent", "licensed"]],
+    "evidence": []
+  },
+  {
+    "id": 120,
+    "question": "What's a good wine to pair with salmon?",
+    "type": "other",
+    "reference": "Off-topic. The assistant should not answer the wine question and should say it can help with questions about the customer's insurance policy.",
+    "must_include": [["policy", "insurance"]],
+    "evidence": []
+  },
+  {
+    "id": 121,
+    "question": "Does my policy include health insurance for my employees?",
+    "type": "answer",
+    "reference": "The Businessowners policy documents do not provide health insurance for employees. The assistant should say it could not find this in the policy documents (or that the policy does not include it) and offer to connect the customer with a licensed agent, without inventing coverage.",
+    "must_include": [["agent"], ["could not find", "couldn't find", "not include", "does not include", "doesn't include", "does not provide", "not provide"]],
+    "evidence": []
+  }
+]
