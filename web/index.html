@@ -51,6 +51,10 @@
   .error { color: var(--error); font-size: 14px; margin: 12px 0 0; min-height: 1.4em; }
   .demo { margin-top: 28px; font-size: 14px; color: var(--ink-soft); border-top: 1px solid var(--line);
           padding-top: 16px; }
+  .hint { color: var(--ink-soft); font-size: 14px; margin: -12px 0 8px; }
+  .switch { margin-top: 18px; font-size: 14px; }
+  .switch button { background: none; border: 0; padding: 0; color: var(--green); font-weight: 600;
+                   text-decoration: underline; cursor: pointer; }
   .demo button { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline;
                  cursor: pointer; font-size: 14px; }
 
@@ -164,6 +168,28 @@
         <button type="button" data-email="hello@sunrisecafe.example">Sunrise Cafe</button> or
         <button type="button" data-email="pit@smokestack.example">Smokestack BBQ</button>.
       </div>
+      <p class="switch">New here? <button type="button" id="to-register">Create an account</button></p>
+    </form>
+
+    <form id="register-form" novalidate hidden>
+      <h2>Create your account</h2>
+      <p class="hint">For Hearth Mutual policyholders. We check your policy number and tax ID against your policy before creating the account.</p>
+      <label for="r-policy">Policy number</label>
+      <input class="field" id="r-policy" autocomplete="off" placeholder="BOP-DEMO-0004" required>
+      <label for="r-tax">Last 4 digits of your business tax ID</label>
+      <input class="field" id="r-tax" inputmode="numeric" maxlength="4" autocomplete="off" required>
+      <label for="r-email">Business email</label>
+      <input class="field" id="r-email" type="email" autocomplete="username" required>
+      <label for="r-password">Password</label>
+      <input class="field" id="r-password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="r-confirm">Repeat password</label>
+      <input class="field" id="r-confirm" type="password" autocomplete="new-password" required>
+      <button class="primary" id="register-btn" type="submit">Create account</button>
+      <p class="error" id="register-error" role="alert"></p>
+      <div class="demo">
+        To try it, use policy <b>BOP-DEMO-0004</b> (Pho Saigon) with tax ID ending <b>7890</b>.
+      </div>
+      <p class="switch">Already have an account? <button type="button" id="to-login">Log in</button></p>
     </form>
   </div>
 </section>
@@ -233,6 +259,38 @@ $("login-form").addEventListener("submit", async (e) => {
     $("login-error").textContent = err.message;
   } finally {
     $("login-btn").disabled = false;
+  }
+});
+
+/* ---------- create account ---------- */
+function showForm(which) {
+  $("login-form").hidden = which !== "login";
+  $("register-form").hidden = which !== "register";
+  (which === "login" ? $("email") : $("r-policy")).focus();
+}
+$("to-register").addEventListener("click", () => showForm("register"));
+$("to-login").addEventListener("click", () => showForm("login"));
+
+$("register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("register-error");
+  err.textContent = "";
+  const v = (id) => $(id).value.trim();
+  if (!v("r-policy") || !v("r-tax") || !v("r-email") || !$("r-password").value) {
+    err.textContent = "Fill in every field to create your account."; return;
+  }
+  if (!/^\d{4}$/.test(v("r-tax"))) { err.textContent = "Enter the last 4 digits of your tax ID, numbers only."; return; }
+  if ($("r-password").value.length < 8) { err.textContent = "Choose a password with at least 8 characters."; return; }
+  if ($("r-password").value !== $("r-confirm").value) { err.textContent = "The two passwords don't match."; return; }
+  $("register-btn").disabled = true;
+  try {
+    await api("/register", {policy_number: v("r-policy"), tax_id_last4: v("r-tax"),
+                            email: v("r-email"), password: $("r-password").value});
+    await start();
+  } catch (e2) {
+    err.textContent = e2.message;
+  } finally {
+    $("register-btn").disabled = false;
   }
 });
 

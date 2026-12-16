@@ -73,7 +73,10 @@ CREATE TABLE handoff_tickets (             -- questions sent to a licensed agent
 );
 """
 
-DEMO_PASSWORD = "demo1234"                 # every fake customer can log in with this
+DEMO_PASSWORD = "demo1234"
+# Only these customers start with a web account; the other 7 create one on the sign-up page.
+DEMO_ACCOUNTS = {"BOP-DEMO-0001", "BOP-DEMO-0002", "BOP-DEMO-0003"}
+MIN_PASSWORD = 8
 
 
 def hash_password(password, salt=None):
@@ -146,8 +149,9 @@ def create():
                      bldg, bpp, ded, occ, agg, spoil, autos, card))
         for form, title in forms:
             con.execute("INSERT INTO policy_forms VALUES (?,?,?)", (pol, form, title))
-        salt, pw_hash = hash_password(DEMO_PASSWORD)
-        con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, pol, salt, pw_hash))
+        if pol in DEMO_ACCOUNTS:
+            salt, pw_hash = hash_password(DEMO_PASSWORD)
+            con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, pol, salt, pw_hash))
     con.commit()
     con.close()
     print(f"Created {DB_PATH} with {len(CUSTOMERS)} customers")
@@ -212,6 +216,36 @@ def verify_login(email, password):
         return None
     _, attempt = hash_password(password, row[1])
     return row[0] if hmac.compare_digest(attempt, row[2]) else None
+
+
+def register(policy_number, tax_id_last4, email, password):
+    """Create a web account for an existing policyholder.
+    Ownership is proven by the last 4 digits of the business tax ID on file.
+    Returns (policy_number, None) on success or (None, error message)."""
+    policy_number = (policy_number or "").strip().upper()
+    email = (email or "").strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return None, "Enter a valid business email."
+    if len(password or "") < MIN_PASSWORD:
+        return None, f"Choose a password with at least {MIN_PASSWORD} characters."
+    con = sqlite3.connect(DB_PATH)
+    try:
+        row = con.execute("""SELECT c.tax_id FROM policies p JOIN customers c USING (customer_id)
+                             WHERE p.policy_number = ?""", (policy_number,)).fetchone()
+        digits = "".join(ch for ch in (row[0] if row else "") if ch.isdigit())
+        given = "".join(ch for ch in (tax_id_last4 or "") if ch.isdigit())
+        if row is None or len(given) != 4 or not hmac.compare_digest(digits[-4:], given):
+            return None, "We couldn't match that policy number and tax ID. Check both and try again."
+        if con.execute("SELECT 1 FROM portal_users WHERE policy_number = ?", (policy_number,)).fetchone():
+            return None, "This policy already has an account. Log in instead."
+        if con.execute("SELECT 1 FROM portal_users WHERE email = ?", (email,)).fetchone():
+            return None, "That email is already used by another account."
+        salt, pw_hash = hash_password(password)
+        con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, policy_number, salt, pw_hash))
+        con.commit()
+        return policy_number, None
+    finally:
+        con.close()
 
 
 def save_ticket(ticket):

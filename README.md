@@ -101,7 +101,10 @@ uvicorn query_service:app  --app-dir src --port 8000   # customer page at http:/
 uvicorn ingest_service:app --app-dir src --port 8001   # staff-only: needs the X-Admin-Key header
 ```
 
-Log in with a demo account, for example `owner@bellacucina.example` / `demo1234`.
+Log in with a demo account, for example `owner@bellacucina.example` / `demo1234`
+(Bella Cucina, Sunrise Cafe and Smokestack BBQ have accounts). The other customers create one on
+the sign-up page by proving they own the policy: policy number plus the last 4 digits of the
+business tax ID, for example `BOP-DEMO-0004` with `7890`.
 Interactive API docs are at `/docs` on each port.
 
 | Who | Where | What |
@@ -113,7 +116,10 @@ Interactive API docs are at `/docs` on each port.
 
 - Customers log in with email and password (PBKDF2 hashes); a signed, HTTP-only session cookie
   identifies them. The policy number never comes from the question or the request body.
-- Five failed logins lock the email for 10 minutes. Tampered session cookies are rejected.
+- Sign-up is only for existing policyholders and checks ownership against the policy record;
+  the tax ID is never shown or sent to the model.
+- Five failed logins (or failed ownership checks) lock that email or policy for 10 minutes.
+  Tampered session cookies are rejected.
 - The ingestion service rejects every request without the admin key.
 - Claim, pricing and eligibility questions create a ticket in the database for a licensed agent.
 

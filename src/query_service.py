@@ -6,6 +6,7 @@ Docs:  http://localhost:8000/docs   (API)
 
 Endpoints
   GET  /           customer web page (web/index.html)
+  POST /register   existing policyholder creates an account (policy number + last 4 of tax ID)
   POST /login      {"email", "password"} -> sets a signed session cookie
   POST /logout
   GET  /me         the logged-in customer's policy summary (safe fields only)
@@ -116,6 +117,38 @@ def login(req: LoginRequest, response: Response):
     facts = db.get_policy_facts(policy)
     log.info(json.dumps({"event": "login", "policy": policy}))
     return {"name": facts["name"]}
+
+
+class RegisterRequest(BaseModel):
+    policy_number: str = Field(..., max_length=40)
+    tax_id_last4: str = Field(..., max_length=10)
+    email: str = Field(..., max_length=200)
+    password: str = Field(..., max_length=200)
+
+
+def too_many(key):
+    attempts = _failed_logins[key]
+    now = time.time()
+    while attempts and now - attempts[0] > LOGIN_WINDOW_S:
+        attempts.popleft()
+    return len(attempts) >= MAX_LOGIN_ATTEMPTS
+
+
+@app.post("/register")
+def register(req: RegisterRequest, response: Response):
+    """Existing policyholders create a web account by proving they own the policy."""
+    key = "register:" + req.policy_number.strip().upper()
+    if too_many(key):
+        raise HTTPException(429, "Too many attempts for this policy. Try again in 10 minutes.")
+    policy, error = db.register(req.policy_number, req.tax_id_last4, req.email, req.password)
+    if error:
+        if "match" in error:                  # only failed ownership checks count as guesses
+            _failed_logins[key].append(time.time())
+        raise HTTPException(400, error)
+    response.set_cookie("session", make_token(policy), httponly=True, samesite="lax",
+                        secure=COOKIE_SECURE, max_age=SESSION_HOURS * 3600)
+    log.info(json.dumps({"event": "register", "policy": policy}))
+    return {"name": db.get_policy_facts(policy)["name"]}
 
 
 @app.post("/logout")
