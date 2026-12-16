@@ -74,8 +74,8 @@ CREATE TABLE handoff_tickets (             -- questions sent to a licensed agent
 """
 
 DEMO_PASSWORD = "demo1234"
-# Only these customers start with a web account; the other 7 create one on the sign-up page.
-DEMO_ACCOUNTS = {"BOP-DEMO-0001", "BOP-DEMO-0002", "BOP-DEMO-0003"}
+# Every seeded customer can log in with DEMO_PASSWORD; new users sign up and get a sample policy.
+DEMO_ACCOUNTS = {f"BOP-DEMO-{i:04d}" for i in range(1, 11)}
 MIN_PASSWORD = 8
 
 
@@ -218,32 +218,53 @@ def verify_login(email, password):
     return row[0] if hmac.compare_digest(attempt, row[2]) else None
 
 
-def register(policy_number, tax_id_last4, email, password):
-    """Create a web account for an existing policyholder.
-    Ownership is proven by the last 4 digits of the business tax ID on file.
+def create_demo_customer(business_name, serves_alcohol, valet_parking, email, password):
+    """Demo sign-up: anyone can create an account, and we make up a realistic sample policy.
+    (A real insurer would instead verify that the person already owns a policy.)
     Returns (policy_number, None) on success or (None, error message)."""
-    policy_number = (policy_number or "").strip().upper()
+    import random
+    from datetime import date, timedelta
+
+    name = " ".join((business_name or "").split())
     email = (email or "").strip().lower()
+    if not 2 <= len(name) <= 80:
+        return None, "Enter your restaurant's name (2 to 80 characters)."
     if "@" not in email or "." not in email.split("@")[-1]:
-        return None, "Enter a valid business email."
+        return None, "Enter a valid email."
     if len(password or "") < MIN_PASSWORD:
         return None, f"Choose a password with at least {MIN_PASSWORD} characters."
+
     con = sqlite3.connect(DB_PATH)
     try:
-        row = con.execute("""SELECT c.tax_id FROM policies p JOIN customers c USING (customer_id)
-                             WHERE p.policy_number = ?""", (policy_number,)).fetchone()
-        digits = "".join(ch for ch in (row[0] if row else "") if ch.isdigit())
-        given = "".join(ch for ch in (tax_id_last4 or "") if ch.isdigit())
-        if row is None or len(given) != 4 or not hmac.compare_digest(digits[-4:], given):
-            return None, "We couldn't match that policy number and tax ID. Check both and try again."
-        if con.execute("SELECT 1 FROM portal_users WHERE policy_number = ?", (policy_number,)).fetchone():
-            return None, "This policy already has an account. Log in instead."
         if con.execute("SELECT 1 FROM portal_users WHERE email = ?", (email,)).fetchone():
-            return None, "That email is already used by another account."
+            return None, "That email already has an account. Log in instead."
+        n = con.execute("SELECT COUNT(*) FROM customers").fetchone()[0] + 1
+        cid, pol = f"C{n:03d}", f"BOP-DEMO-{n:04d}"
+        rng = random.Random()
+        today = date.today()
+        nxt = (today.replace(day=1) + timedelta(days=32)).replace(day=1)
+        premium = rng.randrange(2400, 9600, 10)
+        btype = ("Restaurant that serves alcohol" if serves_alcohol
+                 else "Restaurant; does not serve alcohol")
+        if valet_parking:
+            btype += ", with valet parking"
+        con.execute("INSERT INTO customers VALUES (?,?,?,?,?,?,?)",
+                    (cid, name, btype, int(bool(serves_alcohol)), "Demo address", email,
+                     f"99-{rng.randrange(10**6, 10**7)}"))
+        con.execute("INSERT INTO policies VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (pol, cid, "BP 00 03", "09 25", today.isoformat(),
+                     today.replace(year=today.year + 1).isoformat(), float(premium), "Monthly",
+                     nxt.isoformat(), round(premium / 12, 2), None,
+                     rng.choice([100000, 150000, 200000, 250000]), rng.choice([500, 1000, 2500]),
+                     1000000, 2000000, 10000, 50000 if valet_parking else None,
+                     f"{rng.randrange(10000):04d}"))
+        con.execute("INSERT INTO policy_forms VALUES (?,?,?)", (pol,) + R78)
+        if valet_parking:
+            con.execute("INSERT INTO policy_forms VALUES (?,?,?)", (pol,) + R79)
         salt, pw_hash = hash_password(password)
-        con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, policy_number, salt, pw_hash))
+        con.execute("INSERT INTO portal_users VALUES (?,?,?,?)", (email, pol, salt, pw_hash))
         con.commit()
-        return policy_number, None
+        return pol, None
     finally:
         con.close()
 
